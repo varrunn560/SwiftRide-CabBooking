@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - SwiftRide</title>
+    <meta name="description" content="Create your CabApp account.">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-card fade-up">
+    <div class="auth-logo">
+        <h1>SwiftRide</h1>
+        <p>Create your account</p>
+    </div>
+
+    <h2>Register</h2>
+
+    <form id="signupForm">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Your Name" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Min 6 characters" required minlength="6">
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" placeholder="9876543210">
+        </div>
+        <div class="form-group">
+            <label for="role">Register As</label>
+            <select id="role" name="role" required>
+                <option value=""> Select Role </option>
+                <option value="USER">Passenger</option>
+                <option value="DRIVER">Driver</option>
+                <option value="SUPPORT">Support Agent</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="licenseGroup" style="display:none;">
+            <label for="licenseNo">License Number</label>
+            <input type="text" id="licenseNo" name="licenseNo" placeholder="DL-1234567890">
+        </div>
+
+        <div id="signupMsg" class="msg" style="display:none;"></div>
+
+        <button type="submit" class="btn btn-primary" id="signupBtn" style="margin-top:0.5rem;">
+            Create Account
+        </button>
+    </form>
+
+    <p style="text-align:center; margin-top:1.2rem; font-size:0.85rem; color:var(--muted);">
+        Already have an account? <a href="login.html">Sign in</a>
+    </p>
+</div>
+
+<script src="js/signup.js"></script>
+</body>
+</html>
+

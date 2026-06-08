@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Dashboard - SwiftRide</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>SwiftRide</span>
+        </div>
+        <nav>
+            <button class="nav-item active" onclick="showTab('complaints')" id="nav-complaints">
+                Complaints
+            </button>
+            <button class="nav-item" onclick="showTab('rides')" id="nav-rides">
+                All Rides
+            </button>
+        </nav>
+        <div class="sidebar-profile">
+            <div class="profile-info">
+                <div class="avatar" id="avatarInitial">?</div>
+                <div class="profile-text">
+                    <div class="profile-name" id="profileName">Loading...</div>
+                    <div class="profile-role" id="profileRole">SUPPORT</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div id="toast" class="toast"></div>
+
+        <!--  Complaints tab  -->
+        <div id="tab-complaints" class="tab-content active">
+            <div class="page-header">
+                <h1>Customer Complaints</h1>
+                <p>Review and resolve open complaints</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadComplaints()" style="margin-bottom:1rem;">Refresh</button>
+            <div id="complaintsList"><div class="loading-text"><span class="spinner"></span><br>Loading...</div></div>
+        </div>
+
+        <!--  All rides tab  -->
+        <div id="tab-rides" class="tab-content">
+            <div class="page-header">
+                <h1>All Rides</h1>
+                <p>Read-only view of all bookings</p>
+            </div>
+            <div class="card">
+                <div class="table-wrap">
+                    <table id="ridesTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Customer</th><th>From</th><th>To</th>
+                                <th>Type</th><th>Fare</th><th>Status</th><th>Driver</th><th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ridesBody"><tr><td colspan="9" class="loading-text">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/support.js"></script>
+</body>
+</html>
+

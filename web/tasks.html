@@ -1,0 +1,45 @@
+
+<html>
+<head>
+
+</head>
+<body>
+<input id="t1" type="text">
+<button onclick="addTask()">ADD TASK</button>
+<ul id="taskList">
+    <li>Loading task</li>
+</ul>
+<script>
+    async function loadPage(){
+        const response= await fetch('tasks');
+        const tasks=await response.json();
+        const list = document.getElementById("taskList");
+        list.innerHTML = "";
+        for (let i = 0; i < tasks.length; i++) {
+            let task = tasks[i];
+            let listItem = `<li>${task.title} - ${task.status}</li>`;
+            list.innerHTML += listItem;
+        }
+    }
+
+    async function addTask(params) {
+        const param=new URLSearchParams();
+        var name=document.getElementById("t1").value;
+        if(name===""){
+            alert('Enter not null value');
+            return null;
+        }
+        param.append("title",name);
+        const resp=await fetch('tasks',{method: 'POST',body:param});
+        document.getElementById("t1").value = "";
+
+
+        loadPage();
+
+
+    }
+loadPage();
+</script>
+
+</body>
+</html>

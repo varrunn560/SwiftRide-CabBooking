@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SwiftRide</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>SwiftRide</span>
+        </div>
+        <nav>
+            <button class="nav-item active" onclick="showTab('overview')" id="nav-overview">
+                Overview
+            </button>
+            <button class="nav-item" onclick="showTab('users')" id="nav-users">
+                Users
+            </button>
+            <button class="nav-item" onclick="showTab('rides')" id="nav-rides">
+                All Rides
+            </button>
+            <button class="nav-item" onclick="showTab('complaints')" id="nav-complaints">
+                Complaints
+            </button>
+        </nav>
+        <div class="sidebar-profile">
+            <div class="profile-info">
+                <div class="avatar" id="avatarInitial">?</div>
+                <div class="profile-text">
+                    <div class="profile-name" id="profileName">Loading...</div>
+                    <div class="profile-role" id="profileRole">ADMIN</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div id="toast" class="toast"></div>
+
+        <!--  Overview  -->
+        <div id="tab-overview" class="tab-content active">
+            <div class="page-header">
+                <h1>Admin Overview</h1>
+                <p>System statistics at a glance</p>
+            </div>
+            <div class="grid-3" id="statsGrid">
+                <div class="stat-card"><div class="stat-value" id="stat-users"></div><div class="stat-label">Total Users</div></div>
+                <div class="stat-card"><div class="stat-value" id="stat-rides"></div><div class="stat-label">Total Rides</div></div>
+                <div class="stat-card"><div class="stat-value" id="stat-complaints"></div><div class="stat-label">Complaints</div></div>
+            </div>
+        </div>
+
+        <!--  Users  -->
+        <div id="tab-users" class="tab-content">
+            <div class="page-header">
+                <h1>Manage Users</h1>
+                <p>Change roles or remove users from the system</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadUsers()" style="margin-bottom:1rem;">Refresh</button>
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Joined</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="usersBody">
+                            <tr><td colspan="6" class="loading-text">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!--  All Rides  -->
+        <div id="tab-rides" class="tab-content">
+            <div class="page-header">
+                <h1>All Rides</h1>
+                <p>Complete booking history across all users</p>
+            </div>
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Customer</th><th>From</th><th>To</th><th>Type</th><th>Fare</th><th>Status</th><th>Driver</th><th>Time</th></tr>
+                        </thead>
+                        <tbody id="ridesBody">
+                            <tr><td colspan="9" class="loading-text">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!--  Complaints  -->
+        <div id="tab-complaints" class="tab-content">
+            <div class="page-header">
+                <h1>All Complaints</h1>
+                <p>Manage and resolve customer complaints</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadComplaints()" style="margin-bottom:1rem;">Refresh</button>
+            <div id="complaintsList"><div class="loading-text"><span class="spinner"></span><br>Loading...</div></div>
+        </div>
+
+    </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
+

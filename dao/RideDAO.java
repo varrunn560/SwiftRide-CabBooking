@@ -1,0 +1,207 @@
+package dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import model.Ride;
+
+public class RideDAO extends BaseDAO {
+    public void bookRide(Ride ride) throws SQLException {
+        String sql = "INSERT INTO bookings(user_id, source, destination, route, distance, fare, ride_type, passengers, timestamp) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)
+        ) {
+            ps.setInt(1, ride.getUserId());
+            ps.setString(2, ride.getSource());
+            ps.setString(3, ride.getDestination());
+            ps.setString(4, ride.getRoute());
+            ps.setDouble(5, ride.getDistance());
+            ps.setDouble(6, ride.getFare());
+            ps.setString(7, ride.getRideType());
+            ps.setInt(8, ride.getPassengers());
+            ps.setLong(9, System.currentTimeMillis());
+            ps.executeUpdate();
+        }
+    }
+
+    public void showUserRides(String email) throws SQLException {
+        String sql = "SELECT b.*, u.email AS user_email, d.email AS driver_email "
+            + "FROM bookings b "
+            + "JOIN users u ON b.user_id = u.id "
+            + "LEFT JOIN users d ON b.driver_id = d.id "
+            + "WHERE u.email = ? "
+            + "ORDER BY b.timestamp DESC";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)
+        ) {
+            ps.setString(1, email);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                printRides(rs);
+            }
+        }
+    }
+
+    public void showAllRides() throws SQLException {
+        String sql = "SELECT b.*, u.email AS user_email, d.email AS driver_email "
+            + "FROM bookings b "
+            + "JOIN users u ON b.user_id = u.id "
+            + "LEFT JOIN users d ON b.driver_id = d.id "
+            + "ORDER BY b.timestamp DESC";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery()
+        ) {
+            printRides(rs);
+        }
+    }
+
+    public void showPendingRides() throws SQLException {
+        String sql = "SELECT b.*, u.email AS user_email, d.email AS driver_email "
+            + "FROM bookings b "
+            + "JOIN users u ON b.user_id = u.id "
+            + "LEFT JOIN users d ON b.driver_id = d.id "
+            + "WHERE b.status = 'PENDING' "
+            + "ORDER BY b.timestamp DESC";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery()
+        ) {
+            printRides(rs);
+        }
+    }
+
+    public void updateRideStatus(int bookingId, String status, String driverEmail) throws SQLException {
+        int driverId = 0;
+        try {
+            driverId = new UserDAO().getUserIdByEmail(driverEmail);
+        } catch (Exception e) {
+            throw new SQLException("Driver user not found: " + e.getMessage());
+        }
+
+        // Prevent accepting multiple rides at the same time
+        if ("ACCEPTED".equalsIgnoreCase(status)) {
+            String checkSql = "SELECT COUNT(*) FROM bookings WHERE driver_id = ? AND status IN ('ACCEPTED', 'STARTED')";
+            try (
+                Connection conn = getConnection();
+                PreparedStatement psCheck = conn.prepareStatement(checkSql)
+            ) {
+                psCheck.setInt(1, driverId);
+                try (ResultSet rs = psCheck.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) > 0) {
+                        throw new SQLException("You are already busy with another active ride! Complete your current ride first.");
+                    }
+                }
+            }
+        }
+
+        String sql = "UPDATE bookings SET status = ?, driver_id = ? WHERE id = ?";
+
+        try (
+            Connection conn = getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)
+        ) {
+            ps.setString(1, status);
+            ps.setInt(2, driverId);
+            ps.setInt(3, bookingId);
+            ps.executeUpdate();
+        }
+    }
+
+    public ResultSet getHistoricalBookings(int userId, Connection conn) throws SQLException {
+        String sql = "SELECT b.*, d.email AS driver_email "
+            + "FROM bookings b "
+            + "LEFT JOIN users d ON b.driver_id = d.id "
+            + "WHERE b.user_id = ? "
+            + "ORDER BY b.timestamp DESC";
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setInt(1, userId);
+        return ps.executeQuery();
+    }
+
+    public ResultSet getPendingBookings(Connection conn) throws SQLException {
+        String sql = "SELECT b.*, u.email AS user_email "
+            + "FROM bookings b "
+            + "JOIN users u ON b.user_id = u.id "
+            + "WHERE b.status = 'PENDING' "
+            + "ORDER BY b.timestamp DESC";
+        PreparedStatement ps = conn.prepareStatement(sql);
+        return ps.executeQuery();
+    }
+
+    public ResultSet getDriverBookings(int driverId, Connection conn) throws SQLException {
+        String sql = "SELECT b.*, u.email AS user_email "
+            + "FROM bookings b "
+            + "JOIN users u ON b.user_id = u.id "
+            + "WHERE b.driver_id = ? "
+            + "ORDER BY b.timestamp DESC";
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setInt(1, driverId);
+        return ps.executeQuery();
+    }
+
+    private void printRides(ResultSet rs) throws SQLException {
+        boolean empty = true;
+
+        while (rs.next()) {
+            if (hasColumn(rs, "id")) {
+                System.out.println("Booking Id: " + rs.getInt("id"));
+            }
+            System.out.println("User: " + rs.getString("user_email"));
+            System.out.println("Type: " + rs.getString("ride_type") + " (" + rs.getInt("passengers") + " passenger(s))");
+            System.out.println("From: " + rs.getString("source") + " to " + rs.getString("destination"));
+            System.out.println("Route: " + rs.getString("route"));
+            System.out.println("Distance: " + rs.getDouble("distance") + " km");
+            System.out.println("Fare: Rs " + rs.getDouble("fare"));
+            if (hasColumn(rs, "status")) {
+                System.out.println("Status: " + rs.getString("status"));
+            }
+            if (hasColumn(rs, "driver_email")) {
+                String dEmail = rs.getString("driver_email");
+                System.out.println("Driver: " + (dEmail == null ? "Not Assigned" : dEmail));
+            }
+            if (hasColumn(rs, "timestamp")) {
+                long epochMs = rs.getLong("timestamp");
+                String formattedDate = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new java.util.Date(epochMs));
+                System.out.println("Time: " + formattedDate);
+            }
+            System.out.println("----------------------------");
+            empty = false;
+        }
+
+        if (empty) {
+            System.out.println("No bookings found.");
+        }
+    }
+
+    private boolean hasColumn(ResultSet rs, String columnName) throws SQLException {
+        int count = rs.getMetaData().getColumnCount();
+
+        for (int i = 1; i <= count; i++) {
+            if (rs.getMetaData().getColumnLabel(i).equalsIgnoreCase(columnName) ||
+                rs.getMetaData().getColumnName(i).equalsIgnoreCase(columnName)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+    public ResultSet getAllBookings(Connection conn) throws SQLException {
+        String sql = "SELECT b.*, u.email AS user_email, d.email AS driver_email " +
+                "FROM bookings b " +
+                "JOIN users u ON b.user_id = u.id " +
+                "LEFT JOIN users d ON b.driver_id = d.id " +
+                "ORDER BY b.timestamp DESC";
+        return conn.prepareStatement(sql).executeQuery();
+    }
+}

@@ -1,0 +1,14 @@
+# Compiled Java classes
+*.class
+web/WEB-INF/classes/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+out/
+bin/
+
+# Temporary / Tomcat files
+tomcat9.zip
+cabapp.war
