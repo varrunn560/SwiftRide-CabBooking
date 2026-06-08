@@ -105,16 +105,86 @@ public class RideDAO extends BaseDAO {
             }
         }
 
-        String sql = "UPDATE bookings SET status = ?, driver_id = ? WHERE id = ?";
-
-        try (
-            Connection conn = getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql)
-        ) {
-            ps.setString(1, status);
-            ps.setInt(2, driverId);
-            ps.setInt(3, bookingId);
-            ps.executeUpdate();
+        if ("COMPLETED".equalsIgnoreCase(status)) {
+            String getBookingSql = "SELECT user_id, driver_id, fare, status FROM bookings WHERE id = ?";
+            String updateBookingSql = "UPDATE bookings SET status = 'COMPLETED' WHERE id = ?";
+            
+            Connection conn = null;
+            try {
+                conn = getConnection();
+                conn.setAutoCommit(false);
+                
+                int passengerId = 0;
+                int actualDriverId = 0;
+                double fare = 0;
+                String currentStatus = "";
+                
+                try (PreparedStatement psGet = conn.prepareStatement(getBookingSql)) {
+                    psGet.setInt(1, bookingId);
+                    try (ResultSet rs = psGet.executeQuery()) {
+                        if (rs.next()) {
+                            passengerId = rs.getInt("user_id");
+                            actualDriverId = rs.getInt("driver_id");
+                            fare = rs.getDouble("fare");
+                            currentStatus = rs.getString("status");
+                        }
+                    }
+                }
+                
+                if (passengerId == 0) {
+                    throw new SQLException("Booking not found: " + bookingId);
+                }
+                
+                if ("COMPLETED".equalsIgnoreCase(currentStatus)) {
+                    throw new SQLException("Ride is already completed!");
+                }
+                
+                if (actualDriverId != driverId) {
+                    throw new SQLException("Unauthorized: You are not the driver assigned to this ride.");
+                }
+                
+                // Deduct from passenger, credit to driver
+                UserDAO userDAO = new UserDAO();
+                userDAO.deductBalance(passengerId, fare, conn);
+                userDAO.addBalance(driverId, fare, conn);
+                
+                // Update booking status
+                try (PreparedStatement psUpdate = conn.prepareStatement(updateBookingSql)) {
+                    psUpdate.setInt(1, bookingId);
+                    psUpdate.executeUpdate();
+                }
+                
+                conn.commit();
+            } catch (SQLException e) {
+                if (conn != null) {
+                    try {
+                        conn.rollback();
+                    } catch (SQLException ex) {
+                        // ignore
+                    }
+                }
+                throw e;
+            } finally {
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException e) {
+                        // ignore
+                    }
+                }
+            }
+        } else {
+            // Standard status update (ACCEPTED, STARTED, CANCELLED)
+            String sql = "UPDATE bookings SET status = ?, driver_id = ? WHERE id = ?";
+            try (
+                Connection conn = getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)
+            ) {
+                ps.setString(1, status);
+                ps.setInt(2, driverId);
+                ps.setInt(3, bookingId);
+                ps.executeUpdate();
+            }
         }
     }
 

@@ -39,6 +39,16 @@ class UserAPI {
         const res = await fetch("api/complaints");
         return await res.json();
     }
+
+    static async fetchBalance() {
+        const res = await fetch("api/wallet/balance");
+        return await res.json();
+    }
+
+    static async addBalance(formData) {
+        const res = await fetch("api/wallet/add", { method: "POST", body: formData });
+        return await res.json();
+    }
 }
 
 // Global Variables
@@ -61,6 +71,19 @@ function showTab(name) {
 
     if (name === "rides") loadRides();
     if (name === "complaints") loadComplaints();
+    if (name === "wallet") refreshBalance();
+}
+
+async function refreshBalance() {
+    try {
+        const d = await UserAPI.fetchBalance();
+        if (d.success) {
+            const el = getDOMElement("profileBalance");
+            if (el) el.textContent = "Wallet: Rs " + d.balance.toFixed(2);
+        }
+    } catch (e) {
+        console.error("Error refreshing balance:", e);
+    }
 }
 
 // Initializer called by auth.js on verification
@@ -344,12 +367,58 @@ document.addEventListener("DOMContentLoaded", () => {
     const rideType = getDOMElement("rideType");
     const bookForm = getDOMElement("bookForm");
     const complaintForm = getDOMElement("complaintForm");
+    const rechargeForm = getDOMElement("rechargeForm");
 
     if (srcSel) srcSel.addEventListener("focus", lazyLoadLocations);
     if (destSel) destSel.addEventListener("focus", lazyLoadLocations);
     if (rideType) rideType.addEventListener("change", syncPassengerOptions);
     if (bookForm) bookForm.addEventListener("submit", handleBookRide);
     if (complaintForm) complaintForm.addEventListener("submit", handleFileComplaint);
+    if (rechargeForm) rechargeForm.addEventListener("submit", handleRecharge);
 
     syncPassengerOptions();
 });
+
+async function handleRecharge(e) {
+    e.preventDefault();
+    const btn = getDOMElement("rechargeBtn");
+    const msg = getDOMElement("rechargeMsg");
+    const amountInput = getDOMElement("rechargeAmount");
+    const amount = amountInput.value.trim();
+
+    btn.disabled = true;
+    btn.textContent = "Processing...";
+    msg.style.display = "none";
+
+    const fd = new URLSearchParams();
+    fd.append("amount", amount);
+
+    try {
+        const d = await UserAPI.addBalance(fd);
+        if (d.success) {
+            showToast("Funds added successfully!", "success");
+            amountInput.value = "";
+            
+            // Update balance in all elements
+            const balanceText = "Wallet: Rs " + d.balance.toFixed(2);
+            const balEl = getDOMElement("profileBalance");
+            if (balEl) balEl.textContent = balanceText;
+            
+            msg.textContent = `Successfully added Rs ${parseFloat(amount).toFixed(2)}. New balance: Rs ${d.balance.toFixed(2)}`;
+            msg.className = "msg success";
+            msg.style.display = "block";
+        } else {
+            msg.textContent = d.error || "Recharge failed.";
+            msg.className = "msg error";
+            msg.style.display = "block";
+        }
+    } catch (err) {
+        console.error("Recharge error:", err);
+        msg.textContent = "An error occurred. Please try again.";
+        msg.className = "msg error";
+        msg.style.display = "block";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Add Money";
+    }
+}

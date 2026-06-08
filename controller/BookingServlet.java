@@ -142,12 +142,22 @@ public class BookingServlet extends HttpServlet {
                 }
                 double fare = distance * ratePerKm;
 
+                // Enforce wallet balance check
+                dao.UserDAO userDAO = new dao.UserDAO();
+                model.User latestUser = userDAO.findUserById(user.getId());
+                if (latestUser.getBalance() < fare) {
+                    JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Insufficient wallet balance. Fare: Rs " + String.format("%.2f", fare) + ", Balance: Rs " + String.format("%.2f", latestUser.getBalance()) + ". Please recharge your wallet first.\"}");
+                    return;
+                }
+
                 Ride ride = new Ride(user.getId(), sourceName, destName, routePath, distance, fare, rideType, passengers);
 
                 new RideDAO().bookRide(ride);
                 JWTUtil.sendJson(resp, 200, "{\"success\": true, \"route\": \"" + JWTUtil.escapeJson(routePath) + "\", \"distance\": " + distance + ", \"fare\": " + fare + "}");
             } catch (NumberFormatException e) {
                 JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"src and dest must be integers\"}");
+            } catch (exception.UserNotFoundException e) {
+                JWTUtil.sendJson(resp, 404, "{\"success\": false, \"error\": \"User profile not found\"}");
             } catch (SQLException e) {
                 JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");
             }

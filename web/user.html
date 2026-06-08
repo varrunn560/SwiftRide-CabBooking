@@ -22,6 +22,9 @@
             <button class="nav-item" onclick="showTab('complaints')" id="nav-complaints">
                 Complaints
             </button>
+            <button class="nav-item" onclick="showTab('wallet')" id="nav-wallet">
+                My Wallet
+            </button>
         </nav>
         <div class="sidebar-profile">
             <div class="profile-info">
@@ -29,6 +32,7 @@
                 <div class="profile-text">
                     <div class="profile-name" id="profileName">Loading...</div>
                     <div class="profile-role" id="profileRole">USER</div>
+                    <div class="profile-role" id="profileBalance" style="margin-top:0.15rem;font-weight:600;color:var(--accent2);">Wallet: Loading...</div>
                 </div>
             </div>
             <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">Logout</button>
@@ -125,6 +129,26 @@
             <div class="card">
                 <div class="card-title">My Complaints</div>
                 <div id="complaintsList"><div class="loading-text">Loading...</div></div>
+            </div>
+        </div>
+
+        <!--  Wallet Tab  -->
+        <div id="tab-wallet" class="tab-content">
+            <div class="page-header">
+                <h1>My Wallet</h1>
+                <p>Manage your virtual funds and add money</p>
+            </div>
+
+            <div class="card" style="max-width:520px; margin-bottom:1.5rem;">
+                <div class="card-title">Add Funds</div>
+                <form id="rechargeForm">
+                    <div class="form-group">
+                        <label for="rechargeAmount">Amount (Rs)</label>
+                        <input type="number" id="rechargeAmount" placeholder="Enter amount to add" min="1" max="10000" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="rechargeBtn">Add Money</button>
+                    <div id="rechargeMsg" class="msg" style="display:none;"></div>
+                </form>
             </div>
         </div>
 

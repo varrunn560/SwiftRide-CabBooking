@@ -33,6 +33,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         const emailEl = document.getElementById("profileEmail");
         if (emailEl) emailEl.textContent = user.email;
 
+        const balanceEl = document.getElementById("profileBalance");
+        if (balanceEl && user.balance !== undefined) {
+            if (user.role === "ADMIN" || user.role === "SUPPORT") {
+                balanceEl.style.display = "none";
+            } else {
+                balanceEl.textContent = "Wallet: Rs " + user.balance.toFixed(2);
+                balanceEl.style.display = "block";
+            }
+        }
+
         // Each page defines its own initPage(user) function
         if (typeof initPage === "function") {
             initPage(user);

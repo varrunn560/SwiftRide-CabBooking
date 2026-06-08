@@ -89,7 +89,8 @@ public class UserDAO extends BaseDAO {
                             rs.getString("password"),
                             rs.getString("role"),
                             rs.getString("phone"),
-                            rs.getString("license_no")
+                            rs.getString("license_no"),
+                            rs.getDouble("balance")
                     );
                 }
             }
@@ -133,7 +134,8 @@ public class UserDAO extends BaseDAO {
                             rs.getString("password"),
                             rs.getString("role"),
                             rs.getString("phone"),
-                            rs.getString("license_no")
+                            rs.getString("license_no"),
+                            rs.getDouble("balance")
                     );
                 }
             }
@@ -287,5 +289,49 @@ public class UserDAO extends BaseDAO {
     public ResultSet getAllUsers(Connection conn) throws SQLException {
         String sql = "SELECT id, name, email, role, phone, created_at FROM users ORDER BY created_at DESC";
         return conn.prepareStatement(sql).executeQuery();
+    }
+
+    public void addBalance(int userId, double amount) throws SQLException {
+        String sql = "UPDATE users SET balance = balance + ? WHERE id = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDouble(1, amount);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void addBalance(int userId, double amount, Connection conn) throws SQLException {
+        String sql = "UPDATE users SET balance = balance + ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDouble(1, amount);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void deductBalance(int userId, double amount, Connection conn) throws SQLException {
+        // Double check balance inside the transaction to prevent overdrafts
+        String checkSql = "SELECT balance FROM users WHERE id = ?";
+        double currentBalance = 0;
+        try (PreparedStatement psCheck = conn.prepareStatement(checkSql)) {
+            psCheck.setInt(1, userId);
+            try (ResultSet rs = psCheck.executeQuery()) {
+                if (rs.next()) {
+                    currentBalance = rs.getDouble("balance");
+                }
+            }
+        }
+
+        if (currentBalance < amount) {
+            throw new SQLException("Insufficient balance: Need Rs " + amount + ", but user only has Rs " + currentBalance);
+        }
+
+        String sql = "UPDATE users SET balance = balance - ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDouble(1, amount);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
     }
 }

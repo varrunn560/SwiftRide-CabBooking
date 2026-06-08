@@ -16,9 +16,14 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 
-@WebServlet("/api/auth/*")
+@WebServlet(value = "/api/auth/*", loadOnStartup = 1)
 @MultipartConfig
 public class AuthServlet extends HttpServlet {
+
+    @Override
+    public void init() {
+        new UserDAO().addAdminIfNotExist();
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {

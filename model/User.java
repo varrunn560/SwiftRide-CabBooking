@@ -8,6 +8,7 @@ public class User {
     private String role;
     private String phone;
     private String licenseNo;
+    private double balance;
 
     public User(String name, String email, String password, String role) {
         this(name, email, password, role, null, null);
@@ -24,9 +25,14 @@ public class User {
         this.role = role;
         this.phone = phone;
         this.licenseNo = licenseNo;
+        this.balance = 500.00; // Default startup balance
     }
 
     public User(int id, String name, String email, String password, String role, String phone, String licenseNo) {
+        this(id, name, email, password, role, phone, licenseNo, 500.00);
+    }
+
+    public User(int id, String name, String email, String password, String role, String phone, String licenseNo, double balance) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -34,6 +40,7 @@ public class User {
         this.role = role;
         this.phone = phone;
         this.licenseNo = licenseNo;
+        this.balance = balance;
     }
 
     public int getId() {
@@ -66,5 +73,13 @@ public class User {
 
     public String getLicenseNo() {
         return licenseNo;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void setBalance(double balance) {
+        this.balance = balance;
     }
 }

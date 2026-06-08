@@ -18,7 +18,6 @@ class AuthAPI {
     }
 }
 
-
 async function handleLogin(e) {
     e.preventDefault();
     const btn = getDOMElement("loginBtn");
