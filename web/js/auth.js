@@ -3,8 +3,8 @@ const originalFetch = window.fetch;
 window.fetch = async function (...args) {
     const response = await originalFetch(...args);
     if (response.status === 401) {
-        if (!window.location.pathname.endsWith("login.html") && !window.location.pathname.endsWith("signup.html")) {
-            window.location.href = "login.html";
+        if (!window.location.pathname.endsWith("login") && !window.location.pathname.endsWith("signup")) {
+            window.location.href = "login";
         }
     }
     return response;
@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
         const res = await fetch("api/auth/me");
         if (res.status === 401) {
-            window.location.href = "login.html";
+            window.location.href = "login";
             return;
         }
         const user = await res.json();
@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 async function logout() {
     try {
         await fetch("api/auth/logout", { method: "POST" });
-        window.location.href = "login.html";
+        window.location.href = "login";
     } catch (err) {
         console.error("Logout failed:", err);
     }

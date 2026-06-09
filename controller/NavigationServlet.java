@@ -12,19 +12,30 @@ import java.io.IOException;
 @WebServlet(urlPatterns = {
     "/dashboard", "/history", "/wallet", "/complaints", 
     "/pending-rides", "/active-rides", 
-    "/admin-dashboard", "/support-dashboard"
+    "/admin-dashboard", "/support-dashboard",
+    "/login", "/signup", "/register"
 })
 public class NavigationServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        User user = JWTUtil.getAuthenticatedUser(req);
-        if (user == null) {
-            resp.sendRedirect("login.html");
+        String path = req.getServletPath();
+        
+        // Allow unauthenticated access to login/signup pages
+        if (path.equals("/login")) {
+            req.getRequestDispatcher("/login.html").forward(req, resp);
+            return;
+        } else if (path.equals("/signup") || path.equals("/register")) {
+            req.getRequestDispatcher("/signup.html").forward(req, resp);
             return;
         }
 
-        String path = req.getServletPath();
+        User user = JWTUtil.getAuthenticatedUser(req);
+        if (user == null) {
+            resp.sendRedirect("login"); // Use clean login URL redirect
+            return;
+        }
+
         String role = user.getRole();
 
         if ("USER".equals(role)) {

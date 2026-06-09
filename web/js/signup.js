@@ -72,7 +72,7 @@ async function handleSignup(e) {
             msg.textContent = "Account created! Redirecting to login...";
             msg.className = "msg success";
             msg.style.display = "block";
-            setTimeout(function() { window.location.href = "login.html"; }, 1500);
+            setTimeout(function() { window.location.href = "login"; }, 1500);
         } else {
             msg.textContent = data.error || "Signup failed.";
             msg.className = "msg error";
