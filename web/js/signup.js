@@ -39,6 +39,16 @@ async function handleSignup(e) {
     const licenseNo = getDOMElement("licenseNo").value.trim();
 
     // Client-side input validation
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) {
+        msg.textContent = "Please enter a valid email address (e.g., name@mail.sw.co.in).";
+        msg.className = "msg error";
+        msg.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+        return;
+    }
+
     if (phone && !/^\d{10}$/.test(phone)) {
         msg.textContent = "Phone number must be exactly 10 digits.";
         msg.className = "msg error";

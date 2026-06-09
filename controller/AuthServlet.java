@@ -79,6 +79,11 @@ public class AuthServlet extends HttpServlet {
             String phone = req.getParameter("phone");
             String Lnum = req.getParameter("licenseNo");
             
+            if (email == null || !email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
+                JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Invalid email format\"}");
+                return;
+            }
+
             try {
                 UserDAO userDAO = new UserDAO();
                 if (userDAO.emailExists(email)) {
