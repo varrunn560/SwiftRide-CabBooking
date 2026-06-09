@@ -35,12 +35,12 @@ async function handleLogin(e) {
 
         if (data.success) {
             const rolePages = {
-                "ADMIN":   "admin.html",
-                "DRIVER":  "driver.html",
-                "SUPPORT": "support.html",
-                "USER":    "user.html"
+                "ADMIN":   "admin-dashboard",
+                "DRIVER":  "pending-rides",
+                "SUPPORT": "support-dashboard",
+                "USER":    "dashboard"
             };
-            window.location.href = rolePages[data.role] || "user.html";
+            window.location.href = rolePages[data.role] || "dashboard";
         } else {
             msg.textContent = data.error || "Login failed.";
             msg.className = "msg error";
