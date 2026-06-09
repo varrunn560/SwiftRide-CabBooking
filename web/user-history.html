@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Rides - SwiftRide</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>SwiftRide</span>
+        </div>
+        <nav>
+            <a href="dashboard" class="nav-item" id="nav-book">Book a Ride</a>
+            <a href="history" class="nav-item active" id="nav-rides">My Rides</a>
+            <a href="complaints" class="nav-item" id="nav-complaints">Complaints</a>
+            <a href="wallet" class="nav-item" id="nav-wallet">My Wallet</a>
+        </nav>
+        <div class="sidebar-profile">
+            <div class="profile-info">
+                <div class="avatar" id="avatarInitial">?</div>
+                <div class="profile-text">
+                    <div class="profile-name" id="profileName">Loading...</div>
+                    <div class="profile-role" id="profileRole">USER</div>
+                    <div class="profile-role" id="profileBalance" style="margin-top:0.15rem;font-weight:600;color:var(--accent);">Wallet: Loading...</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div id="toast" class="toast"></div>
+
+        <div class="page-header">
+            <h1>My Rides</h1>
+            <p>Your complete booking history</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Ride Logs</div>
+            <div id="ridesList">
+                <div class="loading-text"><span class="spinner"></span> Loading rides...</div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/user-history.js"></script>
+</body>
+</html>

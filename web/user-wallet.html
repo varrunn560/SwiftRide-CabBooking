@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wallet - SwiftRide</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>SwiftRide</span>
+        </div>
+        <nav>
+            <a href="dashboard" class="nav-item" id="nav-book">Book a Ride</a>
+            <a href="history" class="nav-item" id="nav-rides">My Rides</a>
+            <a href="complaints" class="nav-item" id="nav-complaints">Complaints</a>
+            <a href="wallet" class="nav-item active" id="nav-wallet">My Wallet</a>
+        </nav>
+        <div class="sidebar-profile">
+            <div class="profile-info">
+                <div class="avatar" id="avatarInitial">?</div>
+                <div class="profile-text">
+                    <div class="profile-name" id="profileName">Loading...</div>
+                    <div class="profile-role" id="profileRole">USER</div>
+                    <div class="profile-role" id="profileBalance" style="margin-top:0.15rem;font-weight:600;color:var(--accent);">Wallet: Loading...</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div id="toast" class="toast"></div>
+
+        <div class="page-header">
+            <h1>My Wallet</h1>
+            <p>Manage your virtual funds and view ledger transactions</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Left: Recharge form -->
+            <div class="card">
+                <div class="card-title">Add Funds</div>
+                <form id="rechargeForm">
+                    <div class="form-group">
+                        <label for="rechargeAmount">Amount (Rs)</label>
+                        <!-- Added client-side restrictions on min, max, required, and step -->
+                        <input type="number" id="rechargeAmount" name="rechargeAmount" min="1" max="10000" step="0.01" placeholder="Enter amount to add" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="rechargeBtn">Add Money</button>
+                    <div id="rechargeMsg" class="msg" style="display:none;"></div>
+                </form>
+            </div>
+
+            <!-- Right: Live Wallet Card -->
+            <div class="card stat-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                <div class="stat-label" style="font-size:1rem; margin-bottom:0.5rem;">Total Balance Available</div>
+                <div class="stat-value" id="walletBalanceVal" style="font-size:3rem; color:var(--green);">Rs 0.00</div>
+            </div>
+        </div>
+
+        <!-- Ledger transactions table -->
+        <div class="card" style="margin-top:1.5rem;">
+            <div class="card-title">Transaction Ledger History</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Reference ID</th>
+                            <th>Amount (Rs)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsList">
+                        <tr>
+                            <td colspan="5" class="loading-text"><span class="spinner"></span> Loading ledger...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/user-wallet.js"></script>
+</body>
+</html>

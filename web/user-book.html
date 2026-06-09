@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Ride - SwiftRide</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>SwiftRide</span>
+        </div>
+        <nav>
+            <a href="dashboard" class="nav-item active" id="nav-book">Book a Ride</a>
+            <a href="history" class="nav-item" id="nav-rides">My Rides</a>
+            <a href="complaints" class="nav-item" id="nav-complaints">Complaints</a>
+            <a href="wallet" class="nav-item" id="nav-wallet">My Wallet</a>
+        </nav>
+        <div class="sidebar-profile">
+            <div class="profile-info">
+                <div class="avatar" id="avatarInitial">?</div>
+                <div class="profile-text">
+                    <div class="profile-name" id="profileName">Loading...</div>
+                    <div class="profile-role" id="profileRole">USER</div>
+                    <div class="profile-role" id="profileBalance" style="margin-top:0.15rem;font-weight:600;color:var(--accent);">Wallet: Loading...</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div id="toast" class="toast"></div>
+
+        <div class="page-header">
+            <h1>Book a Ride</h1>
+            <p>Select your route and get moving instantly</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card booking-card">
+                <div class="card-title">Where to?</div>
+                <form id="bookForm">
+                    <div class="form-group">
+                        <label for="src">Pickup Location</label>
+                        <select id="src" name="src" required>
+                            <option value="">Choose pickup...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dest">Drop Location</label>
+                        <select id="dest" name="dest" required>
+                            <option value="">Choose dropoff...</option>
+                        </select>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="rideType">Ride Type</label>
+                            <select id="rideType" name="rideType">
+                                <option value="CAB">Cab (Rs 12/km)</option>
+                                <option value="AUTO">Auto (Rs 10/km)</option>
+                                <option value="BIKE">Bike (Rs 7/km)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="passengers">Passengers</label>
+                            <select id="passengers" name="passengers">
+                                <option value="1">1</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Ride scheduling option -->
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label class="checkbox-container" style="text-transform:none; font-size:0.85rem; font-weight:500;">
+                            <input type="checkbox" id="scheduleToggle"> Schedule this ride for later
+                        </label>
+                    </div>
+                    <div class="form-group" id="scheduleGroup" style="display:none; margin-top:0.75rem;">
+                        <label for="scheduledTime">Scheduled Time</label>
+                        <input type="datetime-local" id="scheduledTime" name="scheduledTime">
+                    </div>
+
+                    <div style="display:flex; gap:0.6rem; margin-top:1.5rem;">
+                        <button type="button" class="btn btn-secondary" id="previewBtn" onclick="previewRoutes()">Preview Route</button>
+                        <button type="submit" class="btn btn-primary" id="bookBtn" style="flex:1;">Book Now</button>
+                    </div>
+                    <div id="bookMsg" class="msg" style="display:none;"></div>
+                </form>
+            </div>
+
+            <div class="card preview-card">
+                <div class="card-title">Route Path Details</div>
+                <div id="routePreview" class="route-visualization-content" style="display:none;">
+                    <div id="routeList"></div>
+                </div>
+                <div id="routePreviewPlaceholder" class="empty-state">
+                    <p>Select pickup and dropoff to view route path details.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/user-book.js"></script>
+</body>
+</html>

@@ -1,3 +1,15 @@
+// Global fetch interceptor to catch 401 responses (expired session tokens)
+const originalFetch = window.fetch;
+window.fetch = async function (...args) {
+    const response = await originalFetch(...args);
+    if (response.status === 401) {
+        if (!window.location.pathname.endsWith("login.html") && !window.location.pathname.endsWith("signup.html")) {
+            window.location.href = "login.html";
+        }
+    }
+    return response;
+};
+
 document.addEventListener("DOMContentLoaded", async function () {
     try {
         const res = await fetch("api/auth/me");
@@ -7,12 +19,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
         const user = await res.json();
 
-        // Role guard: which page needs which role
+        // Role guard: mapping clean paths to roles
         const roleMap = {
-            "user.html":    "USER",
-            "driver.html":  "DRIVER",
-            "admin.html":   "ADMIN",
-            "support.html": "SUPPORT"
+            "dashboard":         "USER",
+            "history":           "USER",
+            "wallet":            "USER",
+            "complaints":        "USER",
+            "pending-rides":     "DRIVER",
+            "active-rides":      "DRIVER",
+            "admin-dashboard":   "ADMIN",
+            "support-dashboard": "SUPPORT"
         };
 
         // Check current page against required role

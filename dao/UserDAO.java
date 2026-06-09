@@ -334,4 +334,27 @@ public class UserDAO extends BaseDAO {
             ps.executeUpdate();
         }
     }
+
+    public void logTransaction(int userId, double amount, String type, Integer refId, Connection conn) throws SQLException {
+        String sql = "INSERT INTO wallet_transactions(user_id, amount, transaction_type, reference_id, timestamp) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setDouble(2, amount);
+            ps.setString(3, type.toUpperCase());
+            if (refId != null) {
+                ps.setInt(4, refId);
+            } else {
+                ps.setNull(4, java.sql.Types.INTEGER);
+            }
+            ps.setLong(5, System.currentTimeMillis());
+            ps.executeUpdate();
+        }
+    }
+
+    public ResultSet getTransactionHistory(int userId, Connection conn) throws SQLException {
+        String sql = "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY timestamp DESC";
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setInt(1, userId);
+        return ps.executeQuery();
+    }
 }

@@ -21,6 +21,17 @@ import java.sql.SQLException;
 @MultipartConfig
 public class BookingServlet extends HttpServlet {
 
+    private boolean hasColumn(ResultSet rs, String columnName) throws SQLException {
+        java.sql.ResultSetMetaData meta = rs.getMetaData();
+        int cols = meta.getColumnCount();
+        for (int i = 1; i <= cols; i++) {
+            if (meta.getColumnLabel(i).equalsIgnoreCase(columnName) || meta.getColumnName(i).equalsIgnoreCase(columnName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private String serializeBookings(ResultSet rs) throws SQLException {
         StringBuilder json = new StringBuilder("[");
         boolean first = true;
@@ -34,10 +45,39 @@ public class BookingServlet extends HttpServlet {
                     .append("\"id\":").append(rs.getInt("id")).append(",")
                     .append("\"source\":\"").append(JWTUtil.escapeJson(rs.getString("source"))).append("\",")
                     .append("\"destination\":\"").append(JWTUtil.escapeJson(rs.getString("destination"))).append("\",")
+                    .append("\"route\":\"").append(JWTUtil.escapeJson(rs.getString("route"))).append("\",")
                     .append("\"distance\":").append(rs.getDouble("distance")).append(",")
                     .append("\"fare\":").append(rs.getDouble("fare")).append(",")
-                    .append("\"status\":\"").append(JWTUtil.escapeJson(rs.getString("status"))).append("\"")
-                    .append("}");
+                    .append("\"rideType\":\"").append(JWTUtil.escapeJson(rs.getString("ride_type"))).append("\",")
+                    .append("\"passengers\":").append(rs.getInt("passengers")).append(",")
+                    .append("\"status\":\"").append(JWTUtil.escapeJson(rs.getString("status"))).append("\",");
+
+            long epochMs = rs.getLong("timestamp");
+            String formattedDate = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(epochMs));
+            json.append("\"time\":\"").append(formattedDate).append("\",");
+
+            long scheduled = rs.getLong("scheduled_time");
+            if (!rs.wasNull()) {
+                String formattedSched = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(scheduled));
+                json.append("\"scheduledTime\":\"").append(formattedSched).append("\",");
+            } else {
+                json.append("\"scheduledTime\":null,");
+            }
+
+            if (hasColumn(rs, "driver_email")) {
+                String dEmail = rs.getString("driver_email");
+                json.append("\"driverEmail\":").append(dEmail == null ? "null" : "\"" + JWTUtil.escapeJson(dEmail) + "\"").append(",");
+            }
+
+            if (hasColumn(rs, "user_email")) {
+                String uEmail = rs.getString("user_email");
+                json.append("\"userEmail\":").append(uEmail == null ? "null" : "\"" + JWTUtil.escapeJson(uEmail) + "\"").append(",");
+            }
+
+            if (json.charAt(json.length() - 1) == ',') {
+                json.deleteCharAt(json.length() - 1);
+            }
+            json.append("}");
         }
         json.append("]");
         return json.toString();
@@ -110,10 +150,28 @@ public class BookingServlet extends HttpServlet {
             String destParam = req.getParameter("dest");
             String rideTypeParam = req.getParameter("rideType");
             String passengersParam = req.getParameter("passengers");
+            String scheduledTimeParam = req.getParameter("scheduledTime");
 
             if (srcParam == null || destParam == null) {
                 JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Missing src or dest parameter\"}");
                 return;
+            }
+
+            Long scheduledTime = null;
+            if (scheduledTimeParam != null && !scheduledTimeParam.trim().isEmpty()) {
+                try {
+                    // datetime-local is formatted as yyyy-MM-dd'T'HH:mm
+                    java.time.LocalDateTime ldt = java.time.LocalDateTime.parse(scheduledTimeParam);
+                    scheduledTime = ldt.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+                    
+                    if (scheduledTime <= System.currentTimeMillis()) {
+                        JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Cannot schedule a ride in the past!\"}");
+                        return;
+                    }
+                } catch (Exception e) {
+                    JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Invalid scheduled time format\"}");
+                    return;
+                }
             }
 
             try {
@@ -150,7 +208,7 @@ public class BookingServlet extends HttpServlet {
                     return;
                 }
 
-                Ride ride = new Ride(user.getId(), sourceName, destName, routePath, distance, fare, rideType, passengers);
+                Ride ride = new Ride(user.getId(), sourceName, destName, routePath, distance, fare, rideType, passengers, scheduledTime);
 
                 new RideDAO().bookRide(ride);
                 JWTUtil.sendJson(resp, 200, "{\"success\": true, \"route\": \"" + JWTUtil.escapeJson(routePath) + "\", \"distance\": " + distance + ", \"fare\": " + fare + "}");

@@ -9,8 +9,13 @@ public class Ride {
     private double fare;
     private String rideType;
     private int passengers;
+    private Long scheduledTime;
 
     public Ride(int userId, String source, String destination, String route, double distance, double fare, String rideType, int passengers) {
+        this(userId, source, destination, route, distance, fare, rideType, passengers, null);
+    }
+
+    public Ride(int userId, String source, String destination, String route, double distance, double fare, String rideType, int passengers, Long scheduledTime) {
         this.userId = userId;
         this.source = source;
         this.destination = destination;
@@ -19,6 +24,7 @@ public class Ride {
         this.fare = fare;
         this.rideType = rideType;
         this.passengers = passengers;
+        this.scheduledTime = scheduledTime;
     }
 
     public int getUserId() {
@@ -51,5 +57,13 @@ public class Ride {
 
     public int getPassengers() {
         return passengers;
+    }
+
+    public Long getScheduledTime() {
+        return scheduledTime;
+    }
+
+    public void setScheduledTime(Long scheduledTime) {
+        this.scheduledTime = scheduledTime;
     }
 }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints - SwiftRide</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>SwiftRide</span>
+        </div>
+        <nav>
+            <a href="dashboard" class="nav-item" id="nav-book">Book a Ride</a>
+            <a href="history" class="nav-item" id="nav-rides">My Rides</a>
+            <a href="complaints" class="nav-item active" id="nav-complaints">Complaints</a>
+            <a href="wallet" class="nav-item" id="nav-wallet">My Wallet</a>
+        </nav>
+        <div class="sidebar-profile">
+            <div class="profile-info">
+                <div class="avatar" id="avatarInitial">?</div>
+                <div class="profile-text">
+                    <div class="profile-name" id="profileName">Loading...</div>
+                    <div class="profile-role" id="profileRole">USER</div>
+                    <div class="profile-role" id="profileBalance" style="margin-top:0.15rem;font-weight:600;color:var(--accent);">Wallet: Loading...</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div id="toast" class="toast"></div>
+
+        <div class="page-header">
+            <h1>Complaints</h1>
+            <p>File or track your support complaints</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Left: File a Complaint -->
+            <div class="card">
+                <div class="card-title">File a Complaint</div>
+                <form id="complaintForm">
+                    <div class="form-group">
+                        <label for="complaintDesc">Describe your issue</label>
+                        <textarea id="complaintDesc" rows="4" placeholder="Explain the issue you faced during your ride..." required style="resize:vertical;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Complaint</button>
+                    <div id="complaintMsg" class="msg" style="display:none;"></div>
+                </form>
+            </div>
+
+            <!-- Right: Complaints History -->
+            <div class="card">
+                <div class="card-title">My Complaints</div>
+                <div id="complaintsList">
+                    <div class="loading-text"><span class="spinner"></span> Loading complaints...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/user-complaints.js"></script>
+</body>
+</html>

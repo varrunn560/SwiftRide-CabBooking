@@ -41,8 +41,9 @@ CREATE TABLE IF NOT EXISTS bookings (
     fare DOUBLE NOT NULL,
     ride_type ENUM('BIKE', 'AUTO', 'CAB') NOT NULL,
     passengers INT NOT NULL DEFAULT 1,
-    status ENUM('PENDING', 'ACCEPTED', 'STARTED', 'REJECTED', 'COMPLETED', 'CANCELLED') DEFAULT 'PENDING',
+    status ENUM('PENDING', 'ACCEPTED', 'STARTED', 'REJECTED', 'COMPLETED', 'CANCELLED', 'SCHEDULED') DEFAULT 'PENDING',
     timestamp BIGINT NOT NULL,
+    scheduled_time BIGINT DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
     FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE RESTRICT
 );
@@ -57,4 +58,15 @@ CREATE TABLE IF NOT EXISTS complaints (
     timestamp BIGINT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
     FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT
+);
+
+-- 5. Wallet Transactions Ledger Table
+CREATE TABLE IF NOT EXISTS wallet_transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    amount DOUBLE NOT NULL,
+    transaction_type ENUM('DEBIT', 'CREDIT', 'RECHARGE') NOT NULL,
+    reference_id INT DEFAULT NULL,
+    timestamp BIGINT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 );

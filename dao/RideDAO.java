@@ -8,8 +8,8 @@ import model.Ride;
 
 public class RideDAO extends BaseDAO {
     public void bookRide(Ride ride) throws SQLException {
-        String sql = "INSERT INTO bookings(user_id, source, destination, route, distance, fare, ride_type, passengers, timestamp) "
-            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO bookings(user_id, source, destination, route, distance, fare, ride_type, passengers, timestamp, status, scheduled_time) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (
             Connection conn = getConnection();
@@ -24,6 +24,15 @@ public class RideDAO extends BaseDAO {
             ps.setString(7, ride.getRideType());
             ps.setInt(8, ride.getPassengers());
             ps.setLong(9, System.currentTimeMillis());
+            
+            if (ride.getScheduledTime() != null) {
+                ps.setString(10, "SCHEDULED");
+                ps.setLong(11, ride.getScheduledTime());
+            } else {
+                ps.setString(10, "PENDING");
+                ps.setNull(11, java.sql.Types.BIGINT);
+            }
+            
             ps.executeUpdate();
         }
     }
@@ -147,6 +156,10 @@ public class RideDAO extends BaseDAO {
                 UserDAO userDAO = new UserDAO();
                 userDAO.deductBalance(passengerId, fare, conn);
                 userDAO.addBalance(driverId, fare, conn);
+                
+                // Log transactions in ledger
+                userDAO.logTransaction(passengerId, fare, "DEBIT", bookingId, conn);
+                userDAO.logTransaction(driverId, fare, "CREDIT", bookingId, conn);
                 
                 // Update booking status
                 try (PreparedStatement psUpdate = conn.prepareStatement(updateBookingSql)) {
@@ -273,5 +286,13 @@ public class RideDAO extends BaseDAO {
                 "LEFT JOIN users d ON b.driver_id = d.id " +
                 "ORDER BY b.timestamp DESC";
         return conn.prepareStatement(sql).executeQuery();
+    }
+
+    public int activateDueRides(Connection conn) throws SQLException {
+        String sql = "UPDATE bookings SET status = 'PENDING' WHERE status = 'SCHEDULED' AND scheduled_time <= ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, System.currentTimeMillis());
+            return ps.executeUpdate();
+        }
     }
 }
