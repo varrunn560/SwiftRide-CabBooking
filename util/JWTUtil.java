@@ -152,7 +152,7 @@ public class JWTUtil {
         } catch (Exception e) {
             return null;
         }
-        
+
     }
 
     // Shared JSON escaping utility

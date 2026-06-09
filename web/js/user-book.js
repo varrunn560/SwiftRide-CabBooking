@@ -62,13 +62,16 @@ async function preloadLocations() {
         const srcSel = getDOMElement("src");
         const destSel = getDOMElement("dest");
         
-        srcSel.innerHTML = "<option value=''>Choose pickup...</option>";
-        destSel.innerHTML = "<option value=''>Choose dropoff...</option>";
-        
         data.forEach(loc => {
-            const opt = `<option value="${loc.index}">${loc.name}</option>`;
-            srcSel.innerHTML += opt;
-            destSel.innerHTML += opt;
+            const optSrc = document.createElement("option");
+            optSrc.value = loc.index;
+            optSrc.textContent = loc.name;
+            srcSel.appendChild(optSrc);
+
+            const optDest = document.createElement("option");
+            optDest.value = loc.index;
+            optDest.textContent = loc.name;
+            destSel.appendChild(optDest);
         });
     } catch (e) {
         console.error("Error loading locations:", e);
