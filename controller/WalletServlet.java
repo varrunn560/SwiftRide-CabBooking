@@ -1,6 +1,5 @@
 package controller;
 
-import com.google.gson.Gson;
 import dao.UserDAO;
 import exception.UserNotFoundException;
 import model.User;

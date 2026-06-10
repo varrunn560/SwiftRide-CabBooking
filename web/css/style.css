@@ -386,6 +386,22 @@ button, input, select, textarea {
 .main {
     padding: 2.5rem;
     overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+/* Dashboard Sections (Single-Page Scrollable Layout) */
+.dashboard-section {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.dashboard-section:first-of-type {
+    padding-top: 0;
+}
+
+.dashboard-section:last-of-type {
+    border-bottom: none;
+    padding-bottom: 10rem; /* generous bottom spacing for pleasant scrolling */
 }
 
 .page-header {

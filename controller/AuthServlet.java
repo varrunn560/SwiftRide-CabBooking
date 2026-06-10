@@ -1,7 +1,7 @@
 package controller;
 
-import com.google.gson.Gson;
 import dao.UserDAO;
+
 import exception.UserNotFoundException;
 import model.User;
 import util.JWTUtil;
@@ -36,7 +36,7 @@ public class AuthServlet extends HttpServlet {
                 JWTUtil.sendJson(resp, 401, "{\"success\": false, \"error\": \"Unauthorized\"}");
                 return;
             }
-            String json = new Gson().toJson(user);
+            String json = user.toJson();
             JWTUtil.sendJson(resp, 200, json);
         } else {
             JWTUtil.sendJson(resp, 404, "{\"success\": false, \"error\": \"Endpoint not found\"}");

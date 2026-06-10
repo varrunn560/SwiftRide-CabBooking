@@ -1,5 +1,7 @@
 package model;
 
+import com.google.gson.Gson;
+
 public class Complaint {
     private int userId;
     private String description;
@@ -15,5 +17,13 @@ public class Complaint {
 
     public String getDescription() {
         return description;
+    }
+
+    public String toJson() {
+        return new Gson().toJson(this);
+    }
+
+    public static Complaint fromJson(String json) {
+        return new Gson().fromJson(json, Complaint.class);
     }
 }

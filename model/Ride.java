@@ -1,5 +1,8 @@
 package model;
 
+import com.google.gson.Gson;
+
+
 public class Ride {
     private int userId;
     private String source;
@@ -65,5 +68,13 @@ public class Ride {
 
     public void setScheduledTime(Long scheduledTime) {
         this.scheduledTime = scheduledTime;
+    }
+
+    public String toJson() {
+        return new Gson().toJson(this);
+    }
+
+    public static Ride fromJson(String json) {
+        return new Gson().fromJson(json, Ride.class);
     }
 }

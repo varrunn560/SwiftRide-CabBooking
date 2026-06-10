@@ -11,9 +11,9 @@ import java.io.IOException;
 
 @WebServlet(urlPatterns = {
     "/dashboard", "/history", "/wallet", "/complaints", 
-    "/pending-rides", "/active-rides", 
+    "/pending-rides", "/active-rides",
     "/admin-dashboard", "/support-dashboard",
-    "/login", "/signup", "/register"
+    "/login", "/signup"
 })
 public class NavigationServlet extends HttpServlet {
 
@@ -25,7 +25,7 @@ public class NavigationServlet extends HttpServlet {
         if (path.equals("/login")) {
             req.getRequestDispatcher("/login.html").forward(req, resp);
             return;
-        } else if (path.equals("/signup") || path.equals("/register")) {
+        } else if (path.equals("/signup")) {
             req.getRequestDispatcher("/signup.html").forward(req, resp);
             return;
         }

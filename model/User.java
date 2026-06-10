@@ -1,5 +1,8 @@
 package model;
 
+import com.google.gson.Gson;
+
+
 public class User {
     private int id;
     private String name;
@@ -81,5 +84,13 @@ public class User {
 
     public void setBalance(double balance) {
         this.balance = balance;
+    }
+
+    public String toJson() {
+        return new Gson().toJson(this);
+    }
+
+    public static User fromJson(String json) {
+        return new Gson().fromJson(json, User.class);
     }
 }

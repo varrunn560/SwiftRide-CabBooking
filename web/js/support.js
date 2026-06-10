@@ -26,23 +26,26 @@ class SupportAPI {
     }
 }
 
-// Tab switching logic
-function showTab(name) {
-    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    
-    getDOMElement("tab-" + name).classList.add("active");
-    getDOMElement("nav-" + name).classList.add("active");
-
-    if (name === "complaints") loadComplaints();
-    if (name === "rides") loadRides();
+// Scroll to Section logic
+function scrollToSection(name) {
+    const section = getDOMElement("section-" + name);
+    if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    // Update active class on nav items manually
+    document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+    const activeNav = getDOMElement("nav-" + name);
+    if (activeNav) activeNav.classList.add("active");
 }
 
 // Initializer called by auth.js
 function initPage(user) {
     const av = getDOMElement("avatarInitial");
     if (av) av.textContent = user.name.charAt(0).toUpperCase();
+    
+    // Pre-load all lists on startup for zero-delay navigation
     loadComplaints();
+    loadRides();
 }
 
 // Load complaints from the database
@@ -51,23 +54,29 @@ async function loadComplaints() {
     el.innerHTML = "<div class='loading-text'><span class='spinner'></span><br>Loading...</div>";
     try {
         const list = await SupportAPI.fetchComplaints();
+        if (!Array.isArray(list)) {
+            const errorMsg = list && list.error ? list.error : "Invalid complaints response.";
+            el.innerHTML = `<div class='empty-state'><p style='color:var(--error);'>${errorMsg}</p></div>`;
+            return;
+        }
         if (!list.length) {
             el.innerHTML = "<div class='empty-state'><p>No complaints! All is well.</p></div>";
             return;
         }
         let html = "";
         list.forEach(c => {
-            const bc = c.status === "CLOSED" ? "badge-closed" : "badge-open";
+            const statusStr = c.status || "OPEN";
+            const bc = statusStr === "CLOSED" ? "badge-closed" : "badge-open";
             html += `
                 <div class="ride-card fade-up">
                     <div class="ride-header">
                         <div>
-                            <div class="ride-route">${c.description}</div>
-                            <div class="ride-meta">From: ${c.userEmail || ""} | ${c.time}</div>
+                            <div class="ride-route">${c.description || ""}</div>
+                            <div class="ride-meta">From: ${c.userEmail || ""} | ${c.time || ""}</div>
                         </div>
-                        <span class="badge ${bc}">${c.status}</span>
+                        <span class="badge ${bc}">${statusStr}</span>
                     </div>
-                    ${c.status === 'OPEN' ? `
+                    ${statusStr === 'OPEN' ? `
                         <div class="ride-actions">
                             <button class="btn btn-success btn-sm" onclick="closeComplaint(${c.id})">Mark Resolved</button>
                         </div>
@@ -106,23 +115,30 @@ async function loadRides() {
     tbody.innerHTML = "<tr><td colspan='9' class='loading-text'><span class='spinner'></span></td></tr>";
     try {
         const rides = await SupportAPI.fetchRides();
+        if (!Array.isArray(rides)) {
+            const errorMsg = rides && rides.error ? rides.error : "Invalid rides response.";
+            tbody.innerHTML = `<tr><td colspan='9' style='text-align:center;color:var(--error);padding:2rem;'>${errorMsg}</td></tr>`;
+            return;
+        }
         if (!rides.length) { 
             tbody.innerHTML = "<tr><td colspan='9' style='text-align:center;color:var(--muted);padding:2rem;'>No rides found.</td></tr>"; 
             return; 
         }
         tbody.innerHTML = rides.map(r => {
-            const bc = "badge-" + r.status.toLowerCase();
+            const statusStr = r.status || "PENDING";
+            const bc = "badge-" + statusStr.toLowerCase();
+            const fareVal = (typeof r.fare === "number") ? r.fare.toFixed(2) : (Number(r.fare) || 0).toFixed(2);
             return `
                 <tr>
                     <td>${r.id}</td>
                     <td>${r.userEmail || ""}</td>
-                    <td>${r.source}</td>
-                    <td>${r.destination}</td>
-                    <td>${r.rideType}</td>
-                    <td>Rs ${r.fare.toFixed(2)}</td>
-                    <td><span class="badge ${bc}">${r.status}</span></td>
+                    <td>${r.source || ""}</td>
+                    <td>${r.destination || ""}</td>
+                    <td>${r.rideType || ""}</td>
+                    <td>Rs ${fareVal}</td>
+                    <td><span class="badge ${bc}">${statusStr}</span></td>
                     <td>${r.driverEmail || ""}</td>
-                    <td>${r.time}</td>
+                    <td>${r.time || ""}</td>
                 </tr>
             `;
         }).join("");

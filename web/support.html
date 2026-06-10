@@ -14,10 +14,10 @@
             <span>SwiftRide</span>
         </div>
         <nav>
-            <button class="nav-item active" onclick="showTab('complaints')" id="nav-complaints">
+            <button class="nav-item active" onclick="scrollToSection('complaints')" id="nav-complaints">
                 Complaints
             </button>
-            <button class="nav-item" onclick="showTab('rides')" id="nav-rides">
+            <button class="nav-item" onclick="scrollToSection('rides')" id="nav-rides">
                 All Rides
             </button>
         </nav>
@@ -34,21 +34,21 @@
         </div>
     </aside>
 
-    <main class="main">
+    <main class="main" id="supportMainContent">
         <div id="toast" class="toast"></div>
 
-        <!--  Complaints tab  -->
-        <div id="tab-complaints" class="tab-content active">
+        <!--  Complaints Section  -->
+        <section id="section-complaints" class="dashboard-section">
             <div class="page-header">
                 <h1>Customer Complaints</h1>
                 <p>Review and resolve open complaints</p>
             </div>
             <button class="btn btn-secondary btn-sm" onclick="loadComplaints()" style="margin-bottom:1rem;">Refresh</button>
             <div id="complaintsList"><div class="loading-text"><span class="spinner"></span><br>Loading...</div></div>
-        </div>
+        </section>
 
-        <!--  All rides tab  -->
-        <div id="tab-rides" class="tab-content">
+        <!--  All rides Section  -->
+        <section id="section-rides" class="dashboard-section">
             <div class="page-header">
                 <h1>All Rides</h1>
                 <p>Read-only view of all bookings</p>
@@ -66,7 +66,7 @@
                     </table>
                 </div>
             </div>
-        </div>
+        </section>
 
     </main>
 </div>

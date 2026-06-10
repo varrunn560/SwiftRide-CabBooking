@@ -13,7 +13,6 @@ class UserAPI {
         const res = await fetch("api/complaints/file", { method: "POST", body: formData });
         return await res.json();
     }
-
     static async fetchComplaints() {
         const res = await fetch("api/complaints");
         return await res.json();

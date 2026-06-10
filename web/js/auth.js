@@ -90,8 +90,29 @@ function showToast(message, type) {
 //  Helper: format timestamp string 
 function fmtDate(str) {
     return str || "";
-}function fmtDate(str) {
-    return str || "";
+}
+
+// Background session validity checks (handles timeouts and cookie deletions instantly)
+if (!window.location.pathname.endsWith("login") && !window.location.pathname.endsWith("signup")) {
+    // Check every 10 seconds in the background
+    setInterval(async () => {
+        try {
+            const res = await fetch("api/auth/me");
+            if (res.status === 401) {
+                window.location.href = "login";
+            }
+        } catch (e) {}
+    }, 10000);
+
+    // Check immediately when user focuses back on the browser tab
+    window.addEventListener("focus", async () => {
+        try {
+            const res = await fetch("api/auth/me");
+            if (res.status === 401) {
+                window.location.href = "login";
+            }
+        } catch (e) {}
+    });
 }
 
 

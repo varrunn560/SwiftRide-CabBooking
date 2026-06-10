@@ -49,8 +49,9 @@ async function handleSignup(e) {
         return;
     }
 
-    if (phone && !/^\d{10}$/.test(phone)) {
-        msg.textContent = "Phone number must be exactly 10 digits.";
+    const cleanPhone = phone.replace(/[\s\-]/g, "");
+    if (cleanPhone && !/^\+?[0-9]{10,13}$/.test(cleanPhone)) {
+        msg.textContent = "Phone number must be a valid 10 to 13 digit number (e.g., +91 9876543210 or 9876543210).";
         msg.className = "msg error";
         msg.style.display = "block";
         btn.disabled = false;
@@ -71,7 +72,7 @@ async function handleSignup(e) {
     formData.append("name", name);
     formData.append("email", email);
     formData.append("password", password);
-    formData.append("phone", phone);
+    formData.append("phone", cleanPhone);
     formData.append("role", role);
     formData.append("licenseNo", licenseNo);
 
