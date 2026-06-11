@@ -312,7 +312,7 @@ public class UserDAO extends BaseDAO {
 
     public void deductBalance(int userId, double amount, Connection conn) throws SQLException {
         // Double check balance inside the transaction to prevent overdrafts
-        String checkSql = "SELECT balance FROM users WHERE id = ?";
+        String checkSql = "SELECT balance FROM users WHERE id = ? FOR UPDATE";
         double currentBalance = 0;
         try (PreparedStatement psCheck = conn.prepareStatement(checkSql)) {
             psCheck.setInt(1, userId);

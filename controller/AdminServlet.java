@@ -39,26 +39,22 @@ public class AdminServlet extends HttpServlet {
             try (Connection conn = DBConnection.getConnection()) {
                 ResultSet rs = new UserDAO().getAllUsers(conn);
 
-                StringBuilder json = new StringBuilder("[");
-                boolean first = true;
-
+                java.util.List<User> list = new java.util.ArrayList<>();
                 while (rs.next()) {
-                    if (!first) {
-                        json.append(",");
-                    }
-                    first = false;
-
-                    json.append("{")
-                            .append("\"id\":").append(rs.getInt("id")).append(",")
-                            .append("\"name\":\"").append(JWTUtil.escapeJson(rs.getString("name"))).append("\",")
-                            .append("\"email\":\"").append(JWTUtil.escapeJson(rs.getString("email"))).append("\",")
-                            .append("\"role\":\"").append(JWTUtil.escapeJson(rs.getString("role"))).append("\",")
-                            .append("\"phone\":" + (rs.getString("phone") == null ? "null" : "\"" + JWTUtil.escapeJson(rs.getString("phone")) + "\"") + ",")
-                            .append("\"time\":\"").append(formatDate(rs.getLong("created_at"))).append("\"")
-                            .append("}");
+                    User u = new User(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        null,
+                        rs.getString("role"),
+                        rs.getString("phone"),
+                        null
+                    );
+                    u.setTime(formatDate(rs.getLong("created_at")));
+                    list.add(u);
                 }
-                json.append("]");
-                JWTUtil.sendJson(resp, 200, json.toString());
+                JWTUtil.sendJson(resp, 200, User.toJson(list));
+
                 
             } catch (SQLException e) {
                 JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");

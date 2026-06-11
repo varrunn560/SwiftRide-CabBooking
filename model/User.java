@@ -12,6 +12,8 @@ public class User {
     private String phone;
     private String licenseNo;
     private double balance;
+    private String time;
+
 
     public User(String name, String email, String password, String role) {
         this(name, email, password, role, null, null);
@@ -86,11 +88,23 @@ public class User {
         this.balance = balance;
     }
 
+    public String getTime() {
+        return time;
+    }
+
+    public void setTime(String time) {
+        this.time = time;
+    }
+
     public String toJson() {
         return new Gson().toJson(this);
     }
 
     public static User fromJson(String json) {
         return new Gson().fromJson(json, User.class);
+    }
+
+    public static String toJson(java.util.List<User> list) {
+        return new Gson().toJson(list);
     }
 }

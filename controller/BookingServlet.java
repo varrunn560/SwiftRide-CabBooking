@@ -33,55 +33,43 @@ public class BookingServlet extends HttpServlet {
     }
 
     private String serializeBookings(ResultSet rs) throws SQLException {
-        StringBuilder json = new StringBuilder("[");
-        boolean first = true;
+        java.util.List<model.Ride> list = new java.util.ArrayList<>();
         while (rs.next()) {
-            if (!first) {
-                json.append(",");
-            }
-            first = false;
-
-            json.append("{")
-                    .append("\"id\":").append(rs.getInt("id")).append(",")
-                    .append("\"source\":\"").append(JWTUtil.escapeJson(rs.getString("source"))).append("\",")
-                    .append("\"destination\":\"").append(JWTUtil.escapeJson(rs.getString("destination"))).append("\",")
-                    .append("\"route\":\"").append(JWTUtil.escapeJson(rs.getString("route"))).append("\",")
-                    .append("\"distance\":").append(rs.getDouble("distance")).append(",")
-                    .append("\"fare\":").append(rs.getDouble("fare")).append(",")
-                    .append("\"rideType\":\"").append(JWTUtil.escapeJson(rs.getString("ride_type"))).append("\",")
-                    .append("\"passengers\":").append(rs.getInt("passengers")).append(",")
-                    .append("\"status\":\"").append(JWTUtil.escapeJson(rs.getString("status"))).append("\",");
+            model.Ride r = new model.Ride(
+                rs.getInt("user_id"),
+                rs.getString("source"),
+                rs.getString("destination"),
+                rs.getString("route"),
+                rs.getDouble("distance"),
+                rs.getDouble("fare"),
+                rs.getString("ride_type"),
+                rs.getInt("passengers"),
+                rs.getLong("scheduled_time")
+            );
+            r.setId(rs.getInt("id"));
+            r.setStatus(rs.getString("status"));
 
             long epochMs = rs.getLong("timestamp");
-            String formattedDate = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(epochMs));
-            json.append("\"time\":\"").append(formattedDate).append("\",");
+            r.setTime(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(epochMs)));
 
-            long scheduled = rs.getLong("scheduled_time");
             if (!rs.wasNull()) {
-                String formattedSched = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(scheduled));
-                json.append("\"scheduledTime\":\"").append(formattedSched).append("\",");
+                long scheduled = rs.getLong("scheduled_time");
+                r.setScheduledTimeStr(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(scheduled)));
             } else {
-                json.append("\"scheduledTime\":null,");
+                r.setScheduledTimeStr(null);
             }
 
             if (hasColumn(rs, "driver_email")) {
-                String dEmail = rs.getString("driver_email");
-                json.append("\"driverEmail\":").append(dEmail == null ? "null" : "\"" + JWTUtil.escapeJson(dEmail) + "\"").append(",");
+                r.setDriverEmail(rs.getString("driver_email"));
             }
-
             if (hasColumn(rs, "user_email")) {
-                String uEmail = rs.getString("user_email");
-                json.append("\"userEmail\":").append(uEmail == null ? "null" : "\"" + JWTUtil.escapeJson(uEmail) + "\"").append(",");
+                r.setUserEmail(rs.getString("user_email"));
             }
-
-            if (json.charAt(json.length() - 1) == ',') {
-                json.deleteCharAt(json.length() - 1);
-            }
-            json.append("}");
+            list.add(r);
         }
-        json.append("]");
-        return json.toString();
+        return model.Ride.toJson(list);
     }
+
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

@@ -98,24 +98,62 @@ public class RideDAO extends BaseDAO {
             throw new SQLException("Driver user not found: " + e.getMessage());
         }
 
-        // Prevent accepting multiple rides at the same time
         if ("ACCEPTED".equalsIgnoreCase(status)) {
-            String checkSql = "SELECT COUNT(*) FROM bookings WHERE driver_id = ? AND status IN ('ACCEPTED', 'STARTED')";
-            try (
-                Connection conn = getConnection();
-                PreparedStatement psCheck = conn.prepareStatement(checkSql)
-            ) {
-                psCheck.setInt(1, driverId);
-                try (ResultSet rs = psCheck.executeQuery()) {
-                    if (rs.next() && rs.getInt(1) > 0) {
-                        throw new SQLException("You are already busy with another active ride! Complete your current ride first.");
+            String checkSql = "SELECT COUNT(*) FROM bookings WHERE driver_id = ? AND status IN ('ACCEPTED', 'STARTED') FOR UPDATE";
+            String checkBookingSql = "SELECT status FROM bookings WHERE id = ? FOR UPDATE";
+            String updateSql = "UPDATE bookings SET status = 'ACCEPTED', driver_id = ? WHERE id = ?";
+
+            Connection conn = null;
+            try {
+                conn = getConnection();
+                conn.setAutoCommit(false);
+
+                // 1. Lock and check if driver is busy
+                try (PreparedStatement psCheck = conn.prepareStatement(checkSql)) {
+                    psCheck.setInt(1, driverId);
+                    try (ResultSet rs = psCheck.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) > 0) {
+                            throw new SQLException("You are already busy with another active ride! Complete your current ride first.");
+                        }
                     }
                 }
-            }
-        }
 
-        if ("COMPLETED".equalsIgnoreCase(status)) {
-            String getBookingSql = "SELECT user_id, driver_id, fare, status FROM bookings WHERE id = ?";
+                // 2. Lock and check if the booking itself is still PENDING
+                try (PreparedStatement psCheckBooking = conn.prepareStatement(checkBookingSql)) {
+                    psCheckBooking.setInt(1, bookingId);
+                    try (ResultSet rs = psCheckBooking.executeQuery()) {
+                        if (rs.next()) {
+                            String currentStatus = rs.getString("status");
+                            if (!"PENDING".equalsIgnoreCase(currentStatus)) {
+                                throw new SQLException("This ride is no longer pending (already accepted or cancelled).");
+                            }
+                        } else {
+                            throw new SQLException("Booking not found: " + bookingId);
+                        }
+                    }
+                }
+
+                // 3. Update the booking status
+                try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
+                    ps.setInt(1, driverId);
+                    ps.setInt(2, bookingId);
+                    ps.executeUpdate();
+                }
+
+                conn.commit();
+            } catch (SQLException e) {
+                if (conn != null) {
+                    try { conn.rollback(); } catch (SQLException ex) {}
+                }
+                throw e;
+            } finally {
+                if (conn != null) {
+                    try { conn.close(); } catch (SQLException ex) {}
+                }
+            }
+
+        } else if ("COMPLETED".equalsIgnoreCase(status)) {
+            String getBookingSql = "SELECT user_id, driver_id, fare, status FROM bookings WHERE id = ? FOR UPDATE";
             String updateBookingSql = "UPDATE bookings SET status = 'COMPLETED' WHERE id = ?";
             
             Connection conn = null;
@@ -187,7 +225,7 @@ public class RideDAO extends BaseDAO {
                 }
             }
         } else {
-            // Standard status update (ACCEPTED, STARTED, CANCELLED)
+            // Standard status update (STARTED, CANCELLED)
             String sql = "UPDATE bookings SET status = ?, driver_id = ? WHERE id = ?";
             try (
                 Connection conn = getConnection();

@@ -23,24 +23,18 @@ public class TaskServlet extends HttpServlet {
         try (Connection con = DBConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement("SELECT * FROM tasks");
             ResultSet rs = ps.executeQuery();
-            StringBuilder json=new StringBuilder();
-            json.append("[");
-            boolean first=true;
-            //[{"id":1,"title":"Read Book","status":"PENDING"},{"id":2,"title":"Code Java","status":"PENDING"}]
-            while(rs.next()){
-                if(!first) json.append(",");
-                first=false;
-                json.append("{");
-                json.append("\"id\"").append(":").append(rs.getInt("id")).append(",");
-                json.append("\"title\"").append(":\"").append(rs.getString("task")).append("\",");
-                json.append("\"status\"").append(":\"").append(rs.getString("status")).append("\"");
-                json.append("}");
-
+            java.util.List<model.Task> list = new java.util.ArrayList<>();
+            while (rs.next()) {
+                list.add(new model.Task(
+                    rs.getInt("id"),
+                    rs.getString("task"),
+                    rs.getString("status")
+                ));
             }
-            json.append("]");
             resp.setContentType("application/json");
             resp.setCharacterEncoding("UTF-8");
-            resp.getWriter().write(json.toString());
+            resp.getWriter().write(model.Task.toJson(list));
+
 
         } catch (SQLException e) {
             resp.sendError(500, "DB error: " + e.getMessage());

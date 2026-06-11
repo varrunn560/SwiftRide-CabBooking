@@ -19,20 +19,11 @@ public class RouteServlet extends HttpServlet {
         String path = req.getServletPath();
         
         if (path.equals("/api/locations")) {
-            StringBuilder json = new StringBuilder("[");
-            boolean first = true;
-            
+            java.util.List<model.Location> list = new java.util.ArrayList<>();
             for (int i = 0; i < Graph.locationCount(); i++) {
-                if (!first) {
-                    json.append(",");
-                }
-                first = false;
-                
-                json.append("{\"index\":").append(i)
-                    .append(",\"name\":\"").append(JWTUtil.escapeJson(Graph.getLocation(i))).append("\"}");
+                list.add(new model.Location(i, Graph.getLocation(i)));
             }
-            json.append("]");
-            JWTUtil.sendJson(resp, 200, json.toString());
+            JWTUtil.sendJson(resp, 200, model.Location.toJson(list));
             
         } else if (path.equals("/api/routes")) {
             String srcParam = req.getParameter("src");
@@ -49,18 +40,12 @@ public class RouteServlet extends HttpServlet {
                 
                 List<String[]> routes = Graph.getRouteOptions(src, dest);
                 
-                StringBuilder json = new StringBuilder("[");
-                for (int i = 0; i < routes.size(); i++) {
-                    if (i > 0) {
-                        json.append(",");
-                    }
-                    String[] r = routes.get(i);
-                    json.append("{\"distance\":\"").append(JWTUtil.escapeJson(r[0])).append("\"")
-                        .append(",\"path\":\"").append(JWTUtil.escapeJson(r[1])).append("\"")
-                        .append(",\"reason\":\"").append(JWTUtil.escapeJson(r[2])).append("\"}");
+                java.util.List<model.RouteOption> list = new java.util.ArrayList<>();
+                for (String[] r : routes) {
+                    list.add(new model.RouteOption(r[0], r[1], r[2]));
                 }
-                json.append("]");
-                JWTUtil.sendJson(resp, 200, json.toString());
+                JWTUtil.sendJson(resp, 200, model.RouteOption.toJson(list));
+
                 
             } catch (NumberFormatException e) {
                 JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"src and dest must be integers\"}");

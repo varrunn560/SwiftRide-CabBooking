@@ -51,32 +51,24 @@ public class ComplaintServlet extends HttpServlet {
                     rs = new ComplaintDAO().getAllComplaints(conn);
                 }
 
-                StringBuilder json = new StringBuilder("[");
-                boolean first = true;
-
+                java.util.List<Complaint> list = new java.util.ArrayList<>();
                 while (rs.next()) {
-                    if (!first) {
-                        json.append(",");
-                    }
-                    first = false;
-
-                    json.append("{")
-                            .append("\"id\":").append(rs.getInt("id")).append(",")
-                            .append("\"description\":\"").append(JWTUtil.escapeJson(rs.getString("description"))).append("\",")
-                            .append("\"status\":\"").append(JWTUtil.escapeJson(rs.getString("status"))).append("\",");
-                    
+                    Complaint c = new Complaint(
+                        rs.getInt("user_id"),
+                        rs.getString("description")
+                    );
+                    c.setId(rs.getInt("id"));
+                    c.setStatus(rs.getString("status"));
                     try {
-                        String userEmail = rs.getString("user_email");
-                        json.append("\"userEmail\":" + (userEmail == null ? "null" : "\"" + JWTUtil.escapeJson(userEmail) + "\"") + ",");
+                        c.setUserEmail(rs.getString("user_email"));
                     } catch (Exception e) {
-                        json.append("\"userEmail\":null,");
+                        c.setUserEmail(null);
                     }
-                    
-                    json.append("\"time\":\"").append(formatDate(rs.getLong("timestamp"))).append("\"")
-                            .append("}");
+                    c.setTime(formatDate(rs.getLong("timestamp")));
+                    list.add(c);
                 }
-                json.append("]");
-                JWTUtil.sendJson(resp, 200, json.toString());
+                JWTUtil.sendJson(resp, 200, Complaint.toJson(list));
+
                 
             } catch (SQLException e) {
                 JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");

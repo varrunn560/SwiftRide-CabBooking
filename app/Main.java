@@ -1,6 +1,6 @@
 package app;
 
-import java.sql.SQLException;               // <‑‑ NEW import
+import java.sql.SQLException;
 import java.util.Scanner;
 import model.User;
 import service.AdminService;

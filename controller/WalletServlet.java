@@ -39,30 +39,26 @@ public class WalletServlet extends HttpServlet {
             try (java.sql.Connection conn = config.DBConnection.getConnection()) {
                 UserDAO userDAO = new UserDAO();
                 try (java.sql.ResultSet rs = userDAO.getTransactionHistory(user.getId(), conn)) {
-                    StringBuilder json = new StringBuilder("[");
-                    boolean first = true;
+                    java.util.List<model.WalletTransaction> list = new java.util.ArrayList<>();
                     while (rs.next()) {
-                        if (!first) json.append(",");
-                        first = false;
-                        
                         long epochMs = rs.getLong("timestamp");
                         String formattedDate = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(epochMs));
                         
-                        int refIdVal = rs.getInt("reference_id");
-                        String refIdStr = rs.wasNull() ? "null" : String.valueOf(refIdVal);
-
-                        json.append("{")
-                                .append("\"id\":").append(rs.getInt("id")).append(",")
-                                .append("\"amount\":").append(rs.getDouble("amount")).append(",")
-                                .append("\"type\":\"").append(JWTUtil.escapeJson(rs.getString("transaction_type"))).append("\",")
-                                .append("\"referenceId\":").append(refIdStr).append(",")
-                                .append("\"time\":\"").append(formattedDate).append("\"")
-                                .append("}");
+                        int refVal = rs.getInt("reference_id");
+                        Integer refId = rs.wasNull() ? null : refVal;
+                        
+                        list.add(new model.WalletTransaction(
+                            rs.getInt("id"),
+                            rs.getDouble("amount"),
+                            rs.getString("transaction_type"),
+                            refId,
+                            formattedDate
+                        ));
                     }
-                    json.append("]");
-                    JWTUtil.sendJson(resp, 200, json.toString());
+                    JWTUtil.sendJson(resp, 200, model.WalletTransaction.toJson(list));
                 }
             } catch (SQLException e) {
+
                 JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");
             }
         } else {
