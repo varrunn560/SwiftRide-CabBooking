@@ -4,6 +4,8 @@ import dao.UserDAO;
 
 import exception.UserNotFoundException;
 import model.User;
+import model.ApiResponse;
+
 import util.JWTUtil;
 import util.PasswordUtil;
 
@@ -33,13 +35,13 @@ public class AuthServlet extends HttpServlet {
         if (path.equals("/me")) {
             User user = JWTUtil.getAuthenticatedUser(req);
             if (user == null) {
-                JWTUtil.sendJson(resp, 401, "{\"success\": false, \"error\": \"Unauthorized\"}");
+                JWTUtil.sendJson(resp, 401, new ApiResponse(false, null, "Unauthorized").toJson());
                 return;
             }
             String json = user.toJson();
             JWTUtil.sendJson(resp, 200, json);
         } else {
-            JWTUtil.sendJson(resp, 404, "{\"success\": false, \"error\": \"Endpoint not found\"}");
+            JWTUtil.sendJson(resp, 404, new ApiResponse(false, null, "Endpoint not found").toJson());
         }
     }
 
@@ -61,14 +63,14 @@ public class AuthServlet extends HttpServlet {
                     c.setPath("/");
                     c.setHttpOnly(true);
                     resp.addCookie(c);
-                    JWTUtil.sendJson(resp, 200, "{\"success\": true, \"role\": \"" + user.getRole() + "\"}");
+                    JWTUtil.sendJson(resp, 200, new ApiResponse(true, user.getRole()).toJson());
                 } else {
-                    JWTUtil.sendJson(resp, 401, "{\"success\": false, \"error\": \"Incorrect password\"}");
+                    JWTUtil.sendJson(resp, 401, new ApiResponse(false, null, "Incorrect password").toJson());
                 }
             } catch (UserNotFoundException e) {
-                JWTUtil.sendJson(resp, 404, "{\"success\": false, \"error\": \"User not found\"}");
+                JWTUtil.sendJson(resp, 404, new ApiResponse(false, null, "User not found").toJson());
             } catch (SQLException e) {
-                JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");
+                JWTUtil.sendJson(resp, 500, new ApiResponse(false, null, "Database error: " + e.getMessage()).toJson());
             }
 
         } else if (path.equals("/signup")) {
@@ -80,32 +82,32 @@ public class AuthServlet extends HttpServlet {
             String Lnum = req.getParameter("licenseNo");
             
             if (email == null || !email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
-                JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Invalid email format\"}");
+                JWTUtil.sendJson(resp, 400, new ApiResponse(false, null, "Invalid email format").toJson());
                 return;
             }
 
             try {
                 UserDAO userDAO = new UserDAO();
                 if (userDAO.emailExists(email)) {
-                    JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Email already registered\"}");
+                    JWTUtil.sendJson(resp, 400, new ApiResponse(false, null, "Email already registered").toJson());
                     return;
                 }
                 
                 String hashed_pswd = PasswordUtil.hashPassword(password);
                 User user = new User(name, email, hashed_pswd, role, phone, Lnum);
                 userDAO.saveUser(user);
-                JWTUtil.sendJson(resp, 200, "{\"success\": true}");
+                JWTUtil.sendJson(resp, 200, new ApiResponse(true).toJson());
             } catch (SQLException e) {
-                JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");
+                JWTUtil.sendJson(resp, 500, new ApiResponse(false, null, "Database error: " + e.getMessage()).toJson());
             }
         } else if (path.equals("/logout")) {
             Cookie killCookie = new Cookie("jwt_auth", "");
             killCookie.setMaxAge(0);
             killCookie.setPath("/");
             resp.addCookie(killCookie);
-            JWTUtil.sendJson(resp, 200, "{\"success\": true}");
+            JWTUtil.sendJson(resp, 200, new ApiResponse(true).toJson());
         } else {
-            JWTUtil.sendJson(resp, 404, "{\"success\": false, \"error\": \"Endpoint not found\"}");
+            JWTUtil.sendJson(resp, 404, new ApiResponse(false, null, "Endpoint not found").toJson());
         }
     }
 }

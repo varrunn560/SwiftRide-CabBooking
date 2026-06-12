@@ -3,7 +3,9 @@ package controller;
 import dao.UserDAO;
 import exception.UserNotFoundException;
 import model.User;
+import model.ApiResponse;
 import util.JWTUtil;
+
 
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
@@ -24,16 +26,16 @@ public class WalletServlet extends HttpServlet {
 
         User user = JWTUtil.getAuthenticatedUser(req);
         if (user == null) {
-            JWTUtil.sendJson(resp, 401, "{\"success\": false, \"error\": \"Unauthorized\"}");
+            JWTUtil.sendJson(resp, 401, new ApiResponse(false, null, "Unauthorized").toJson());
             return;
         }
 
         if (path.equals("/balance")) {
             try {
                 User latestUser = new UserDAO().findUserById(user.getId());
-                JWTUtil.sendJson(resp, 200, "{\"success\": true, \"balance\": " + latestUser.getBalance() + "}");
+                JWTUtil.sendJson(resp, 200, new ApiResponse(true, latestUser.getBalance()).toJson());
             } catch (UserNotFoundException | SQLException e) {
-                JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");
+                JWTUtil.sendJson(resp, 500, new ApiResponse(false, null, "Database error: " + e.getMessage()).toJson());
             }
         } else if (path.equals("/transactions")) {
             try (java.sql.Connection conn = config.DBConnection.getConnection()) {
@@ -58,11 +60,10 @@ public class WalletServlet extends HttpServlet {
                     JWTUtil.sendJson(resp, 200, model.WalletTransaction.toJson(list));
                 }
             } catch (SQLException e) {
-
-                JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");
+                JWTUtil.sendJson(resp, 500, new ApiResponse(false, null, "Database error: " + e.getMessage()).toJson());
             }
         } else {
-            JWTUtil.sendJson(resp, 404, "{\"success\": false, \"error\": \"Endpoint not found\"}");
+            JWTUtil.sendJson(resp, 404, new ApiResponse(false, null, "Endpoint not found").toJson());
         }
     }
 
@@ -73,21 +74,21 @@ public class WalletServlet extends HttpServlet {
 
         User user = JWTUtil.getAuthenticatedUser(req);
         if (user == null) {
-            JWTUtil.sendJson(resp, 401, "{\"success\": false, \"error\": \"Unauthorized\"}");
+            JWTUtil.sendJson(resp, 401, new ApiResponse(false, null, "Unauthorized").toJson());
             return;
         }
 
         if (path.equals("/add")) {
             String amountStr = req.getParameter("amount");
             if (amountStr == null || amountStr.trim().isEmpty()) {
-                JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Amount required\"}");
+                JWTUtil.sendJson(resp, 400, new ApiResponse(false, null, "Amount required").toJson());
                 return;
             }
 
             try {
                 double amount = Double.parseDouble(amountStr);
                 if (amount <= 0) {
-                    JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Amount must be greater than zero\"}");
+                    JWTUtil.sendJson(resp, 400, new ApiResponse(false, null, "Amount must be greater than zero").toJson());
                     return;
                 }
 
@@ -105,14 +106,14 @@ public class WalletServlet extends HttpServlet {
                 }
                 User latestUser = userDAO.findUserById(user.getId());
 
-                JWTUtil.sendJson(resp, 200, "{\"success\": true, \"balance\": " + latestUser.getBalance() + "}");
+                JWTUtil.sendJson(resp, 200, new ApiResponse(true, latestUser.getBalance()).toJson());
             } catch (NumberFormatException e) {
-                JWTUtil.sendJson(resp, 400, "{\"success\": false, \"error\": \"Amount must be a valid number\"}");
+                JWTUtil.sendJson(resp, 400, new ApiResponse(false, null, "Amount must be a valid number").toJson());
             } catch (UserNotFoundException | SQLException e) {
-                JWTUtil.sendJson(resp, 500, "{\"success\": false, \"error\": \"Database error: " + JWTUtil.escapeJson(e.getMessage()) + "\"}");
+                JWTUtil.sendJson(resp, 500, new ApiResponse(false, null, "Database error: " + e.getMessage()).toJson());
             }
         } else {
-            JWTUtil.sendJson(resp, 404, "{\"success\": false, \"error\": \"Endpoint not found\"}");
+            JWTUtil.sendJson(resp, 404, new ApiResponse(false, null, "Endpoint not found").toJson());
         }
     }
 }

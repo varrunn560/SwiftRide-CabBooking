@@ -6,7 +6,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import model.User;
-import util.PasswordUtil;
 
 public class UserDAO extends BaseDAO {
     public void saveUser(User user) throws SQLException {
