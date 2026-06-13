@@ -1,14 +1,35 @@
-# Compiled Java classes
+# === Compiled Java classes ===
 *.class
 web/WEB-INF/classes/
 
-# IDE files
+# === Build outputs ===
+out/
+bin/
+target/
+build/
+temp_zip/
+
+# === IDE Configurations ===
 .idea/
 .vscode/
 *.iml
-out/
-bin/
+*.iws
+*.ipr
+.settings/
+.classpath
+.project
 
-# Temporary / Tomcat files
+# === Binary Archives & Containers ===
 tomcat9.zip
 cabapp.war
+*.zip
+*.tar.gz
+*.war
+*.jar
+!lib/*.jar
+
+# === System & Log files ===
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
